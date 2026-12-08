@@ -1,7 +1,7 @@
 /**
  * Example Music Bot using @jubbio/core and @jubbio/voice
  * 
- * This demonstrates how Discord.js developers can easily create bots for Jubbio
+ * Plays audio in a voice channel with slash commands.
  */
 
 import { Client, GatewayIntentBits } from '../../core/src';
@@ -75,6 +75,7 @@ async function playNext(guildId: string) {
   
   try {
     const resource = createAudioResourceFromUrl(song.url, {
+      useYtDlp: true,
       metadata: song
     });
     

@@ -4,7 +4,6 @@ exports.PermissionsBitField = void 0;
 const enums_1 = require("../enums");
 /**
  * Bit field for permissions
- * API compatible with Discord.js PermissionsBitField
  */
 class PermissionsBitField {
     /** The raw bits */

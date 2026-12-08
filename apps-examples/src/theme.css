@@ -1,0 +1,45 @@
+:root {
+  --app-bg: #0a0a0c; --app-surface: #17171b; --app-elevated: #25252b;
+  --app-text: #ececf0; --app-muted: #9898a4; --app-border: #34343c;
+  --app-accent: #c5d1aa; --app-accent-text: #172015;
+  color-scheme: dark; background: var(--app-bg); color: var(--app-text);
+}
+:root[data-app-theme='light'] {
+  --app-bg: #f1f5f9; --app-surface: #fafbfd; --app-elevated: #e2e8f0;
+  --app-text: #0f172b; --app-muted: #62748e; --app-border: #d1d9e5;
+  --app-accent: #b2d87b; --app-accent-text: #172015; color-scheme: light;
+}
+body, body.app-lobby-open, body[data-app-kind='chess'], body[data-app-kind='okey'], body[data-app-kind='okey101'] {
+  background: var(--app-bg); color: var(--app-text);
+}
+header, .card { border-color: var(--app-border); }
+.app-lobby .lobby-list, .app-lobby .lobby-menu-options, .app-lobby .lobby-modal .lobby-create,
+.chess-overlay-card, .chess-moves { background: var(--app-surface); color: var(--app-text); border-color: var(--app-border); }
+.app-lobby .lobby-room, .app-lobby .lobby-columns { border-color: var(--app-border); }
+.app-lobby .lobby-room h2 { color: var(--app-text); }
+.app-lobby .lobby-own { color: var(--app-text); }
+.app-lobby .lobby-room:hover, .chess-move-row .is-latest { background: var(--app-elevated); }
+.app-lobby .lobby-button, .app-lobby input, .app-lobby select, .chess-button,
+body:not([data-app-kind='chess']) :is(input, select) {
+  background: var(--app-surface); color: var(--app-text); border-color: var(--app-border);
+}
+.app-lobby .lobby-button:hover, .chess-button:hover { background: var(--app-elevated); }
+.app-lobby .lobby-primary, .app-lobby .lobby-play, .chess-button-primary {
+  background: var(--app-accent); color: var(--app-accent-text); border-color: var(--app-accent);
+}
+.app-lobby .lobby-primary:hover, .app-lobby .lobby-play:hover, .chess-button-primary:hover { background: var(--app-accent); filter: brightness(1.06); }
+.app-lobby .lobby-heading p, .app-lobby .lobby-columns, .app-lobby .lobby-footer,
+.app-lobby .lobby-empty p, .app-lobby .lobby-status, .app-lobby .lobby-seats,
+.app-lobby .lobby-create label, .app-lobby .lobby-room-menu summary,
+.chess-status p, .chess-empty, .chess-move-number, .chess-overlay-card p, .chess-button-quiet, .muted {
+  color: var(--app-muted);
+}
+.app-lobby .lobby-tab[aria-pressed='true'] { background: var(--app-elevated); color: var(--app-text); }
+.app-lobby .lobby-quiet { background: transparent; color: var(--app-muted); }
+.app-lobby .lobby-danger, .chess-button-danger { color: light-dark(#a22d26, #f0948a); }
+.app-lobby .lobby-form-error { color: light-dark(#a22d26, #efaaa0); }
+.app-lobby input::placeholder { color: var(--app-muted); }
+.app-lobby :is(button,input,select,summary):focus-visible { outline-color: var(--app-accent); }
+.app-lobby .lobby-skeleton::before { background: var(--app-elevated); }
+.app-lobby .lobby-seat-dots i { border-color: var(--app-muted); }
+.app-lobby .lobby-seat-dots i.occupied { background: var(--app-accent); border-color: var(--app-accent); }

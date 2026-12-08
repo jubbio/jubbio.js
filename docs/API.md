@@ -1110,6 +1110,23 @@ await client.rest.editRole(guildId, roleId, {
 await client.rest.deleteRole(guildId, roleId);
 ```
 
+#### Role hierarchy
+
+Jubbio ranks roles by ascending position: a **smaller** positive `position` is **more senior** (`1` outranks `2`, which outranks `3`). The `@everyone` role has `position` `0` and sits below every normal role. The server enforces moderation (kick, ban, timeout, role changes) with exactly this rule: an actor must be strictly more senior than the target, and equal rank never outranks.
+
+The SDK helpers follow the same rule:
+
+```javascript
+guild.roles.highest                 // most senior normal role (or @everyone if none)
+role.comparePositionTo(other)       // > 0 when `role` is MORE senior than `other`, < 0 when less, 0 when equal
+guild.roles.comparePositions(a, b)  // same, accepts role objects or ids
+
+// "can I act on this member?" - the actor's top role must be strictly more senior
+const canActOn = actorRole.comparePositionTo(targetRole) > 0;
+```
+
+Do not compare raw `position` numbers with `>` / `<` as if bigger meant higher.
+
 ### Channels
 
 ```javascript

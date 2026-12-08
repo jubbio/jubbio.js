@@ -5,3 +5,5 @@ dist/
 .env.*
 !.env.example
 *.log
+
+examples/moderation-bot/

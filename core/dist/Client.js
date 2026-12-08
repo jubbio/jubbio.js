@@ -27,7 +27,7 @@ class Client extends events_1.EventEmitter {
     user = null;
     /** Application ID */
     applicationId = null;
-    /** Application object with commands manager (Discord.js compatible) */
+    /** Application object with commands manager */
     application = null;
     /** Cached guilds */
     guilds = new Collection_1.Collection();

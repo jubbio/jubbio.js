@@ -1,6 +1,5 @@
 /**
  * Snowflake utilities
- * API compatible with Discord.js SnowflakeUtil
  */
 /**
  * A container for useful snowflake-related methods

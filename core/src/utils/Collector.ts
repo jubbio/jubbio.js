@@ -1,6 +1,5 @@
 /**
  * Collectors for awaiting messages, reactions, and interactions
- * API compatible with Discord.js Collectors
  */
 
 import { EventEmitter } from 'events';

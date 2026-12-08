@@ -43,7 +43,6 @@ function normalizeEmbed(embed) {
 }
 /**
  * Represents a reaction to a message
- * Discord.js compatible
  */
 class MessageReaction {
     /** The message this reaction belongs to */
@@ -62,7 +61,7 @@ class MessageReaction {
     }
     /**
      * Remove the bot's reaction
-     * Discord.js compatible: reaction.remove()
+     * Usage: reaction.remove()
      */
     async remove() {
         const guildId = this.message.guildId || '';
@@ -79,7 +78,6 @@ class MessageReaction {
 exports.MessageReaction = MessageReaction;
 /**
  * Represents a reaction emoji
- * Discord.js compatible
  */
 class ReactionEmoji {
     /** Emoji name (for unicode: the character itself, for custom: the name) */
@@ -211,7 +209,7 @@ class Message {
     }
     /**
      * The guild this message was sent in (if in a guild)
-     * Discord.js compatible: message.guild
+     * Usage: message.guild
      */
     get guild() {
         if (!this.guildId)
@@ -269,7 +267,7 @@ class Message {
     }
     /**
      * React to this message with an emoji
-     * Discord.js compatible: message.react('👍')
+     * Usage: message.react('👍')
      *
      * @param emoji - Unicode emoji (👍), :name:, <:name:id>, or <a:name:id> format
      * @returns MessageReaction object for chaining

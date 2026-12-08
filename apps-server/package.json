@@ -1,0 +1,23 @@
+{
+  "name": "@jubbio/apps-server",
+  "version": "0.1.0",
+  "description": "Authoritative application rooms for Jubbio",
+  "main": "src/index.cjs",
+  "types": "src/index.d.ts",
+  "files": [
+    "src",
+    "examples",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.18.3",
+    "chess.js": "^1.4.0",
+    "@msgpack/msgpack": "^3.1.3"
+  }
+}

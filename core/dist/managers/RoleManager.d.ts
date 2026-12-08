@@ -15,11 +15,12 @@ export declare class RoleManager extends CachedManager<string, any> {
      */
     get everyone(): any;
     /**
-     * Get the highest role
+     * Get the most senior role of the guild: the normal role with the smallest position,
+     * or @everyone when the guild has no normal role.
      */
     get highest(): any;
     /**
-     * Get the bot's highest role
+     * Get a member's most senior role (smallest positive position).
      */
     get botRoleFor(): (userId: string) => any | null;
     /**
@@ -77,7 +78,8 @@ export declare class RoleManager extends CachedManager<string, any> {
         position: number;
     }>): Promise<Collection<string, any>>;
     /**
-     * Compare two roles by position
+     * Compare two roles by authority: positive when `role1` is MORE senior than `role2`,
+     * negative when less senior, 0 when they have the same rank.
      */
     comparePositions(role1: string | any, role2: string | any): number;
 }

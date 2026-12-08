@@ -71,7 +71,7 @@ class Interaction {
     }
     /**
      * The guild this interaction was sent in (if in a guild)
-     * Discord.js compatible: interaction.guild
+     * Usage: interaction.guild
      */
     get guild() {
         if (!this.guildId)

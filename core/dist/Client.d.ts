@@ -30,7 +30,7 @@ export declare class Client extends EventEmitter {
     user: User | null;
     /** Application ID */
     applicationId: string | null;
-    /** Application object with commands manager (Discord.js compatible) */
+    /** Application object with commands manager */
     application: {
         id: string | null;
         commands: ApplicationCommandManager;

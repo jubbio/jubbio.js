@@ -1,6 +1,5 @@
 /**
  * Snowflake utilities
- * API compatible with Discord.js SnowflakeUtil
  */
 
 // Jubbio epoch (2022-01-01T00:00:00.000Z)

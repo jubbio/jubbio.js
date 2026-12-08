@@ -1,0 +1,83 @@
+async (page) => {
+  const output = 'C:/jubbio-main/node_modules/.tmp/'
+  const drag = async (from, to, targetPage = page) => {
+    const a = await from.boundingBox(), b = await to.boundingBox()
+    if (!a || !b) throw Error('Missing drag target')
+    await targetPage.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
+    await targetPage.mouse.down()
+    await targetPage.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 14 })
+    await targetPage.mouse.up()
+  }
+  await page.setViewportSize({ width: 1280, height: 1080 })
+  await page.request.post('http://127.0.0.1:5065/reset', { headers: { 'X-Test-Key': 'local-fixture-only' } })
+  await page.goto('http://127.0.0.1:5065')
+  await page.locator('.rack .tile').first().waitFor()
+  const appearance = await page.evaluate(async () => {
+    await document.fonts.load('400 14px Inter')
+    await document.fonts.ready
+    return {
+      inter: Array.from(document.fonts).some(font => font.family === 'Inter' && font.status === 'loaded'),
+      radius: parseFloat(getComputedStyle(document.querySelector('.ok-table')).borderRadius),
+      header: getComputedStyle(document.querySelector('body > header')).display,
+    }
+  })
+  if (!appearance.inter || appearance.radius > 16 || appearance.header !== 'none') throw Error('Table typography or appearance regression')
+  const original = await page.locator('.rack .tile').evaluateAll(nodes => nodes.map(node => node.dataset.tileId))
+  if (original.length !== 15) throw Error('Invalid opening hand')
+  await drag(page.locator('.rack .tile').first(), page.locator('.rack .tile').nth(3))
+  const reordered = await page.locator('.rack .tile').evaluateAll(nodes => nodes.map(node => node.dataset.tileId))
+  if (JSON.stringify(original) === JSON.stringify(reordered) || new Set(reordered).size !== 15) throw Error('Drag reorder failed')
+  await page.screenshot({ path: output + 'okey-desktop.png', fullPage: true })
+  await drag(page.locator('.rack .tile').first(), page.locator('[data-drop="discard"]'))
+  await page.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 14)
+  const second = await page.context().newPage()
+  await second.goto('http://127.0.0.1:5065/?player=5')
+  await second.getByRole('button', { name: 'Ortadan çek', exact: true }).click()
+  await second.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 15)
+  await second.locator('.rack .tile').first().click()
+  await second.getByRole('button', { name: 'Taş at', exact: true }).click()
+  await second.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 14)
+  const third = await page.context().newPage()
+  await third.goto('http://127.0.0.1:5065/?player=6')
+  await third.getByRole('button', { name: 'Atılanı al', exact: true }).click()
+  await third.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 15)
+  await page.reload()
+  await page.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 14)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: output + 'okey-mobile.png', fullPage: true })
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('Mobile overflow')
+  await page.goto('http://127.0.0.1:5065/?player=spectator')
+  await page.locator('.ok-spectator').waitFor()
+  if (await page.locator('.rack .tile').count()) throw Error('Spectator hand leak')
+  await page.goto('http://127.0.0.1:5065/?variant=101')
+  await page.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 22)
+  await page.screenshot({ path: output + 'okey101-mobile.png', fullPage: true })
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw Error('101 mobile overflow')
+  await page.locator('.rack .tile').first().click()
+  await page.getByRole('button', { name: 'Taş at', exact: true }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 21)
+  await page.goto('http://127.0.0.1:5065/?variant=101&player=5')
+  await page.getByRole('button', { name: 'Ortadan çek', exact: true }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 22)
+  const touchContext = await page.context().browser().newContext({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  const touchPage = await touchContext.newPage()
+  await touchPage.goto('http://127.0.0.1:5065/?variant=101&player=5')
+  await touchPage.locator('.rack .tile').first().waitFor()
+  const cdp = await touchContext.newCDPSession(touchPage)
+  const touchDrag = async (from, to) => {
+    const a = await from.boundingBox(), b = await to.boundingBox()
+    const x = a.x + a.width / 2, y = a.y + a.height / 2
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    for (let i = 1; i <= 12; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (b.x + b.width / 2 - x) * i / 12, y: y + (b.y + b.height / 2 - y) * i / 12 }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  const beforeTouch = await touchPage.locator('.rack .tile').first().getAttribute('data-tile-id')
+  await touchDrag(touchPage.locator('.rack .tile').first(), touchPage.locator('.rack .tile').nth(3))
+  if (await touchPage.locator('.rack .tile').first().getAttribute('data-tile-id') === beforeTouch) throw Error('Touch reorder failed')
+  await touchDrag(touchPage.locator('.rack .tile').first(), touchPage.locator('[data-drop="discard"]'))
+  await touchPage.waitForFunction(() => document.querySelectorAll('.rack .tile').length === 21)
+  await touchContext.close()
+  for (const current of [page, second, third]) if ((await current.locator('#error').textContent()).trim()) throw Error('Unexpected game error')
+  await second.close(); await third.close()
+  console.log(JSON.stringify({ dragReorder: true, dragDiscard: true, drawStock: true, drawDiscard: true, clickDiscard: true, restore: true, spectatorPrivacy: true, mobile: true, touchDrag: true, okey101: true }))
+}

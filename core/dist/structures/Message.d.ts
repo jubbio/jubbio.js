@@ -22,7 +22,6 @@ export interface MessageMentions {
 }
 /**
  * Represents a reaction to a message
- * Discord.js compatible
  */
 export declare class MessageReaction {
     /** The message this reaction belongs to */
@@ -36,7 +35,7 @@ export declare class MessageReaction {
     constructor(message: Message, emoji: string, me?: boolean, count?: number);
     /**
      * Remove the bot's reaction
-     * Discord.js compatible: reaction.remove()
+     * Usage: reaction.remove()
      */
     remove(): Promise<void>;
     /**
@@ -46,7 +45,6 @@ export declare class MessageReaction {
 }
 /**
  * Represents a reaction emoji
- * Discord.js compatible
  */
 export declare class ReactionEmoji {
     /** Emoji name (for unicode: the character itself, for custom: the name) */
@@ -110,7 +108,7 @@ export declare class Message {
     get createdAt(): Date;
     /**
      * The guild this message was sent in (if in a guild)
-     * Discord.js compatible: message.guild
+     * Usage: message.guild
      */
     get guild(): import("./Guild").Guild | null;
     /**
@@ -132,7 +130,7 @@ export declare class Message {
     delete(): Promise<void>;
     /**
      * React to this message with an emoji
-     * Discord.js compatible: message.react('👍')
+     * Usage: message.react('👍')
      *
      * @param emoji - Unicode emoji (👍), :name:, <:name:id>, or <a:name:id> format
      * @returns MessageReaction object for chaining

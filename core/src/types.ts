@@ -1,7 +1,7 @@
 import { GatewayIntentBits, InteractionType, ApplicationCommandType, ChannelType } from './enums';
 
 /**
- * Snowflake type alias for Discord-style string IDs
+ * Snowflake type alias for string IDs
  */
 export type Snowflake = string;
 

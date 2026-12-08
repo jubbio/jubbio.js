@@ -6,6 +6,19 @@ import { CachedManager } from './BaseManager';
 import { Collection } from '../utils/Collection';
 
 /**
+ * Jubbio role hierarchy: a SMALLER positive position is MORE senior (1 > 2 > 3), and the
+ * @everyone role (position 0) sits below every normal role.
+ * Higher rank number = lower authority; roles without a positive position rank last.
+ */
+const UNRANKED = Number.MAX_SAFE_INTEGER;
+const authorityRank = (role: any): number => {
+  const position = role?.position;
+  return typeof position === 'number' && position > 0 ? position : UNRANKED;
+};
+
+const compareAuthority = (a: any, b: any): number => authorityRank(b) - authorityRank(a);
+
+/**
  * Manages roles for a guild
  */
 export class RoleManager extends CachedManager<string, any> {
@@ -25,16 +38,18 @@ export class RoleManager extends CachedManager<string, any> {
   }
 
   /**
-   * Get the highest role
+   * Get the most senior role of the guild: the normal role with the smallest position,
+   * or @everyone when the guild has no normal role.
    */
   get highest(): any {
-    return this.cache.reduce((prev, role) => 
-      (role.position > (prev?.position ?? -1)) ? role : prev
+    const top = this.cache.reduce((prev, role) =>
+      (authorityRank(role) < (prev ? authorityRank(prev) : UNRANKED)) ? role : prev
     , null as any);
+    return top ?? this.everyone;
   }
 
   /**
-   * Get the bot's highest role
+   * Get a member's most senior role (smallest positive position).
    */
   get botRoleFor(): (userId: string) => any | null {
     return (userId: string) => {
@@ -42,7 +57,7 @@ export class RoleManager extends CachedManager<string, any> {
       if (!member) return null;
       return this.cache
         .filter((role: any) => member.roles?.includes(role.id))
-        .sort((a: any, b: any) => b.position - a.position)
+        .sort((a: any, b: any) => authorityRank(a) - authorityRank(b))
         .first() ?? null;
     };
   }
@@ -86,8 +101,9 @@ export class RoleManager extends CachedManager<string, any> {
         return this.id === this.guildId ? '@everyone' : `<@&${this.id}>`;
       },
       
+      /** Positive when this role is MORE senior than `role`, negative when less, 0 when equal rank. */
       comparePositionTo(role: any) {
-        return this.position - (role?.position ?? 0);
+        return compareAuthority(this, role);
       },
       
       async edit(data: any) {
@@ -229,12 +245,13 @@ export class RoleManager extends CachedManager<string, any> {
   }
 
   /**
-   * Compare two roles by position
+   * Compare two roles by authority: positive when `role1` is MORE senior than `role2`,
+   * negative when less senior, 0 when they have the same rank.
    */
   comparePositions(role1: string | any, role2: string | any): number {
     const r1 = typeof role1 === 'string' ? this.cache.get(role1) : role1;
     const r2 = typeof role2 === 'string' ? this.cache.get(role2) : role2;
-    return (r1?.position ?? 0) - (r2?.position ?? 0);
+    return compareAuthority(r1, r2);
   }
 }
 

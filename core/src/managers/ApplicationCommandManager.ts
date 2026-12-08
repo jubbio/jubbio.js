@@ -20,7 +20,7 @@ function resolveCommand(data: ApplicationCommandData): APIApplicationCommand {
 /**
  * Manages application commands (slash commands)
  * 
- * Discord.js compatible API:
+ * Usage:
  * ```js
  * // Register global commands (bulk overwrite)
  * await client.application.commands.set([...commands]);
@@ -49,7 +49,7 @@ export class ApplicationCommandManager {
 
   /**
    * Bulk overwrite all commands (removes commands not in the list)
-   * Discord.js: client.application.commands.set(commands)
+   * Usage: client.application.commands.set(commands)
    */
   async set(commands: ApplicationCommandData[]): Promise<Collection<string, APIApplicationCommand & { id: string }>> {
     const resolved = commands.map(resolveCommand);
@@ -70,7 +70,7 @@ export class ApplicationCommandManager {
 
   /**
    * Create a single command
-   * Discord.js: client.application.commands.create(command)
+   * Usage: client.application.commands.create(command)
    */
   async create(command: ApplicationCommandData): Promise<APIApplicationCommand> {
     const resolved = resolveCommand(command);
@@ -91,7 +91,7 @@ export class ApplicationCommandManager {
 
   /**
    * Fetch all commands (and update cache)
-   * Discord.js: client.application.commands.fetch()
+   * Usage: client.application.commands.fetch()
    */
   async fetch(): Promise<Collection<string, APIApplicationCommand & { id: string }>>;
   async fetch(commandId: string): Promise<APIApplicationCommand & { id: string }>;
@@ -120,7 +120,7 @@ export class ApplicationCommandManager {
 
   /**
    * Delete a command by ID
-   * Discord.js: client.application.commands.delete(commandId)
+   * Usage: client.application.commands.delete(commandId)
    */
   async delete(commandId: string): Promise<void> {
     if (this.guildId) {
@@ -134,7 +134,7 @@ export class ApplicationCommandManager {
 
   /**
    * Edit a command by ID
-   * Discord.js: client.application.commands.edit(commandId, data)
+   * Usage: client.application.commands.edit(commandId, data)
    */
   async edit(commandId: string, data: Partial<APIApplicationCommand>): Promise<APIApplicationCommand> {
     const result = this.guildId

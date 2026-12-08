@@ -1,7 +1,6 @@
 "use strict";
 /**
  * Snowflake utilities
- * API compatible with Discord.js SnowflakeUtil
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SnowflakeUtil = void 0;

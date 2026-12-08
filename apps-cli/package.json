@@ -1,0 +1,22 @@
+{
+  "name": "@jubbio/apps-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "jubbio-app": "src/cli.mjs"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@jubbio/apps": "^0.1.0",
+    "@jubbio/apps-host": "^0.1.0",
+    "esbuild": "^0.25.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

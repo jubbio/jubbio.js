@@ -10,7 +10,7 @@ type ApplicationCommandData = APIApplicationCommand | {
 /**
  * Manages application commands (slash commands)
  *
- * Discord.js compatible API:
+ * Usage:
  * ```js
  * // Register global commands (bulk overwrite)
  * await client.application.commands.set([...commands]);
@@ -38,19 +38,19 @@ export declare class ApplicationCommandManager {
     constructor(rest: REST, guildId?: string | undefined);
     /**
      * Bulk overwrite all commands (removes commands not in the list)
-     * Discord.js: client.application.commands.set(commands)
+     * Usage: client.application.commands.set(commands)
      */
     set(commands: ApplicationCommandData[]): Promise<Collection<string, APIApplicationCommand & {
         id: string;
     }>>;
     /**
      * Create a single command
-     * Discord.js: client.application.commands.create(command)
+     * Usage: client.application.commands.create(command)
      */
     create(command: ApplicationCommandData): Promise<APIApplicationCommand>;
     /**
      * Fetch all commands (and update cache)
-     * Discord.js: client.application.commands.fetch()
+     * Usage: client.application.commands.fetch()
      */
     fetch(): Promise<Collection<string, APIApplicationCommand & {
         id: string;
@@ -60,12 +60,12 @@ export declare class ApplicationCommandManager {
     }>;
     /**
      * Delete a command by ID
-     * Discord.js: client.application.commands.delete(commandId)
+     * Usage: client.application.commands.delete(commandId)
      */
     delete(commandId: string): Promise<void>;
     /**
      * Edit a command by ID
-     * Discord.js: client.application.commands.edit(commandId, data)
+     * Usage: client.application.commands.edit(commandId, data)
      */
     edit(commandId: string, data: Partial<APIApplicationCommand>): Promise<APIApplicationCommand>;
 }

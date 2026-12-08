@@ -1,6 +1,6 @@
 # Components V2 for Jubbio
 
-Components V2 is an additive message layout API. Existing embeds, buttons, select menus and stored messages continue to work. The protocol uses the [Discord component type numbers](https://docs.discord.com/developers/components/reference); Jubbio also allows `content` and classic `embeds` alongside the new layouts, and accepts HTTP(S) URLs for file cards.
+Components V2 is an additive message layout API. Existing embeds, buttons, select menus and stored messages continue to work. Jubbio allows `content` and classic `embeds` alongside the new layouts, and accepts HTTP(S) URLs for file cards.
 
 This requires the updated SDK build, message-service, community-service and web client. The repository changes do not update already installed npm packages; publish/install an updated SDK build before using these exports.
 

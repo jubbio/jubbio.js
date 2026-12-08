@@ -1,6 +1,5 @@
 /**
  * Generic BitField class
- * API compatible with Discord.js BitField
  */
 
 export type BitFieldResolvable<S extends string, N extends bigint | number> = 

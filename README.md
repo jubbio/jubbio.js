@@ -5,624 +5,159 @@
 <h1 align="center">jubbio.js</h1>
 
 <p align="center">
-  <strong>Official JavaScript/TypeScript SDK for building Jubbio bots</strong>
+  Official JavaScript and TypeScript SDKs for Jubbio bots and interactive apps
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@jubbio/core"><img src="https://img.shields.io/npm/v/@jubbio/core?color=blue&label=%40jubbio%2Fcore" alt="npm @jubbio/core"></a>
   <a href="https://www.npmjs.com/package/@jubbio/voice"><img src="https://img.shields.io/npm/v/@jubbio/voice?color=blue&label=%40jubbio%2Fvoice" alt="npm @jubbio/voice"></a>
-  <a href="https://github.com/jubbio/jubbio.js/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen" alt="Node.js">
+  <a href="./core/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen" alt="Node.js 18+">
 </p>
 
 <p align="center">
-  <a href="#-packages">Packages</a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-examples">Examples</a> •
-  <a href="#-api-reference">API Reference</a>
+  <a href="#packages">Packages</a> ·
+  <a href="#bots">Bots</a> ·
+  <a href="#apps">Apps</a> ·
+  <a href="#development">Development</a> ·
+  <a href="#documentation">Documentation</a>
 </p>
 
 ---
 
-## 📦 Packages
+## Packages
 
-| Package | Description | Version |
-|---------|-------------|---------|
-| [@jubbio/core](./core) | Core bot library - gateway, REST API, structures, builders | ![npm](https://img.shields.io/npm/v/@jubbio/core?color=blue) |
-| [@jubbio/voice](./voice) | Voice support - audio playback with LiveKit backend | ![npm](https://img.shields.io/npm/v/@jubbio/voice?color=blue) |
+**Bots** run on your own server and talk to Jubbio over the gateway and REST API.
 
-## 🚀 Quick Start
+| Package | Description |
+|---------|-------------|
+| [@jubbio/core](./core) | Gateway client, REST API, structures, builders, collectors and sharding |
+| [@jubbio/voice](./voice) | Audio playback in voice channels, backed by LiveKit |
 
-### Installation
+**Apps** are GUI applications (games, tools, shared boards) that run inside app channels in a sandboxed iframe.
+
+| Package | Description |
+|---------|-------------|
+| [@jubbio/apps](./apps) | Browser SDK: rooms, shared documents, scheduled jobs, notifications, voice |
+| [@jubbio/apps-react](./apps-react) | React hooks such as `useAppRoom` and `useAppDocument` |
+| [@jubbio/apps-server](./apps-server) | Authoritative room runtime for game and app rules |
+| [@jubbio/apps-cli](./apps-cli) | `jubbio-app` command: init, build, validate, publish, install, dev |
+| [@jubbio/apps-host](./apps-host) | Host bridge that embeds an app; used by Jubbio clients and the dev runner |
+| [apps-examples](./apps-examples) | Reference apps: todo, alarm, chess, okey/101, cooperative game |
+
+The bot packages are published on npm. The app packages are not published yet; use them from this workspace (see [Development](#development)).
+
+## Bots
 
 ```bash
-# Core library (required)
 npm install @jubbio/core
-
-# Voice support (optional)
-npm install @jubbio/voice
+npm install @jubbio/voice   # optional, needs FFmpeg (and yt-dlp for YouTube)
 ```
 
-### Basic Bot
-
 ```typescript
-import { Client, GatewayIntentBits } from '@jubbio/core';
+import { Client, GatewayIntentBits } from '@jubbio/core'
 
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent
-  ]
-});
+    GatewayIntentBits.MessageContent,
+  ],
+})
 
-client.on('ready', () => {
-  console.log(`✅ ${client.user?.username} is online!`);
-});
+client.on('ready', () => console.log(`${client.user?.username} is online`))
 
 client.on('messageCreate', async (message) => {
-  if (message.content === '!ping') {
-    await message.reply('🏓 Pong!');
-  }
-});
+  if (message.content === '!ping') await message.reply('Pong!')
+})
 
 client.on('interactionCreate', async (interaction) => {
-  if (!interaction.isCommand()) return;
-  
-  if (interaction.commandName === 'hello') {
-    await interaction.reply('Hello! 👋');
-  }
-});
+  if (interaction.isCommand() && interaction.commandName === 'hello')
+    await interaction.reply('Hello!')
+})
 
-client.login(process.env.BOT_TOKEN);
+client.login(process.env.BOT_TOKEN)
 ```
 
-## ✨ Features
+What `@jubbio/core` covers:
 
-### @jubbio/core
+- **Gateway** with automatic reconnects and sharding for large bots
+- **REST client** with bounded rate-limit retries
+- **Builders** for embeds, buttons, select menus, modals, slash commands and [Components V2](./core/COMPONENTS_V2.md) layouts
+- **Collectors** for messages, interactions and reactions
+- **Utilities** such as formatters and permission bit fields, with full TypeScript types
 
-- 🔌 **WebSocket Gateway** - Real-time events with auto-reconnection
-- 🌐 **REST API Client** - Full API coverage with rate limiting
-- ⚡ **Slash Commands** - Easy interaction handling with ApplicationCommandManager
-- 📦 **Builders** - EmbedBuilder, ButtonBuilder, SelectMenuBuilder, ModalBuilder, SlashCommandBuilder
-- 🔄 **Collectors** - Message, interaction, and reaction collectors
-- 🎯 **Sharding** - Multi-process support for large bots
-- 🔧 **Utilities** - Formatters, BitField, PermissionsBitField, emoji utilities
-- 📝 **TypeScript** - Full type definitions included
+Ready-to-run bots live in [examples](./examples): a music bot and a permission bot.
 
-### @jubbio/voice
+## Apps
 
-- 🎵 **Audio Playback** - Play local files or stream from URLs
-- 📺 **YouTube Support** - Built-in yt-dlp integration with `probeAudioInfo`
-- 🔊 **LiveKit Backend** - High-quality, low-latency audio
-- ⏯️ **Playback Controls** - Play, pause, stop, volume control
-- 📊 **State Management** - Track player and connection status
+An app is a static web bundle (DOM, React, Canvas or WebGL) plus an `app.manifest.json`. Jubbio loads it in an isolated iframe and passes it a short-lived grant; your code never sees the user's session.
 
-## 📁 Examples
+```js
+import { createJubbioApp } from '@jubbio/apps'
 
-### Sending Embeds
+const app = createJubbioApp()
+await app.connect()
 
-```typescript
-import { EmbedBuilder, Colors } from '@jubbio/core';
-
-const embed = new EmbedBuilder()
-  .setTitle('Hello World')
-  .setDescription('This is an embed')
-  .setColor(Colors.Blue)
-  .setFooter({ text: 'Footer text', iconURL: 'https://example.com/icon.png' })
-  .setTimestamp()
-  .addFields(
-    { name: 'Field 1', value: 'Value 1', inline: true },
-    { name: 'Field 2', value: 'Value 2', inline: true }
-  );
-
-await message.reply({ embeds: [embed] });
+const watch = app.rooms.watch(renderLobby)          // live room list
+const room = await app.rooms.join(roomId)           // first snapshot
+app.on('room.snapshot', render)                     // later updates
+await app.rooms.command(room.roomId, 'move', { from: 'e2', to: 'e4' })
 ```
 
-You can also use color names directly:
+Rules run on the server. A room definition takes the current state and an action and returns the new state:
 
-```typescript
-embed.setColor('Red');    // Color name
-embed.setColor('Random'); // Random color
-embed.setColor(0x5865f2); // Hex number
-embed.setColor('#5865f2'); // Hex string
-embed.setColor([88, 101, 242]); // RGB array
-```
-
-### Building Components
-
-```typescript
-import { 
-  ActionRowBuilder, 
-  ButtonBuilder, 
-  ButtonStyle, 
-  StringSelectMenuBuilder 
-} from '@jubbio/core';
-
-// Button row
-const buttonRow = new ActionRowBuilder()
-  .addComponents(
-    new ButtonBuilder()
-      .setCustomId('primary')
-      .setLabel('Click me')
-      .setStyle(ButtonStyle.Primary),
-    new ButtonBuilder()
-      .setCustomId('danger')
-      .setLabel('Delete')
-      .setStyle(ButtonStyle.Danger)
-  );
-
-// Select menu row
-const selectRow = new ActionRowBuilder()
-  .addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('select')
-      .setPlaceholder('Choose an option')
-      .addOptions([
-        { label: 'Option 1', value: 'opt1', description: 'First option' },
-        { label: 'Option 2', value: 'opt2', description: 'Second option' }
-      ])
-  );
-
-await interaction.reply({ 
-  content: 'Choose:', 
-  components: [buttonRow, selectRow] 
-});
-```
-
-### Slash Command Registration
-
-```typescript
-import { SlashCommandBuilder } from '@jubbio/core';
-
-const command = new SlashCommandBuilder()
-  .setName('greet')
-  .setDescription('Greet a user')
-  .addUserOption(option =>
-    option.setName('user')
-      .setDescription('User to greet')
-      .setRequired(true)
-  )
-  .addStringOption(option =>
-    option.setName('message')
-      .setDescription('Custom message')
-      .setRequired(false)
-  );
-
-// Register globally
-await client.application.commands.set([command]);
-
-// Or register to a specific guild
-const guild = client.guilds.get('guildId');
-await guild?.commands.set([command]);
-```
-
-### Handling Interactions
-
-```typescript
-client.on('interactionCreate', async (interaction) => {
-  if (interaction.isCommand()) {
-    if (interaction.commandName === 'greet') {
-      const user = interaction.options.getUser('user', true);
-      const message = interaction.options.getString('message') || 'Hello!';
-      await interaction.reply(`${message} ${user}`);
-    }
-  }
-
-  if (interaction.isButton()) {
-    if (interaction.customId === 'primary') {
-      await interaction.update({ content: 'Button clicked!' });
-    }
-  }
-
-  if (interaction.isSelectMenu()) {
-    await interaction.reply(`You selected: ${interaction.values.join(', ')}`);
-  }
-
-  if (interaction.isAutocomplete()) {
-    const focused = interaction.options.getFocused();
-    const choices = ['apple', 'banana', 'cherry']
-      .filter(c => c.startsWith(focused))
-      .map(c => ({ name: c, value: c }));
-    await interaction.respond(choices);
-  }
-
-  if (interaction.isModalSubmit()) {
-    const value = interaction.fields.getTextInputValue('input_id');
-    await interaction.reply(`You submitted: ${value}`);
-  }
-});
-```
-
-### Using Modals
-
-```typescript
-import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } from '@jubbio/core';
-
-const modal = new ModalBuilder()
-  .setCustomId('feedback_modal')
-  .setTitle('Feedback Form');
-
-const input = new TextInputBuilder()
-  .setCustomId('feedback_input')
-  .setLabel('Your feedback')
-  .setStyle(TextInputStyle.Paragraph)
-  .setPlaceholder('Enter your feedback here...')
-  .setRequired(true);
-
-const row = new ActionRowBuilder().addComponents(input);
-modal.addComponents(row);
-
-await interaction.showModal(modal);
-```
-
-### Using Collectors
-
-```typescript
-import { MessageCollector, InteractionCollector } from '@jubbio/core';
-
-// Message collector - requires channelId as second parameter
-const collector = new MessageCollector(client, channelId, {
-  filter: (msg) => msg.author.id === userId,
-  max: 5,
-  time: 30000
-});
-
-collector.on('collect', (msg) => {
-  console.log(`Collected: ${msg.content}`);
-});
-
-collector.on('end', (collected, reason) => {
-  console.log(`Collected ${collected.size} messages. Reason: ${reason}`);
-});
-```
-
-### Using Formatters
-
-```typescript
-import { 
-  userMention, 
-  channelMention, 
-  roleMention, 
-  bold, 
-  italic, 
-  codeBlock,
-  time,
-  TimestampStyles 
-} from '@jubbio/core';
-
-const content = `
-  Hello ${userMention('123456789')}!
-  Check out ${channelMention('987654321')}.
-  You have the ${roleMention('111222333')} role.
-  
-  ${bold('Important:')} ${italic('Please read the rules.')}
-  
-  ${codeBlock('console.log("Hello!");', 'javascript')}
-  
-  Event starts ${time(new Date(), TimestampStyles.RelativeTime)}
-`;
-```
-
-### Music Bot
-
-```typescript
-import { Client, GatewayIntentBits, EmbedBuilder, Colors } from '@jubbio/core';
-import { 
-  joinVoiceChannel, 
-  createAudioPlayer, 
-  createAudioResourceFromUrl,
-  probeAudioInfo,
-  getVoiceConnection,
-  AudioPlayerStatus 
-} from '@jubbio/voice';
-
-const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildVoiceStates
-  ]
-});
-
-const players = new Map();
-
-function getPlayer(guildId) {
-  let player = players.get(guildId);
-  if (!player) {
-    player = createAudioPlayer();
-    players.set(guildId, player);
-    
-    player.on('stateChange', (oldState, newState) => {
-      if (newState.status === AudioPlayerStatus.Idle) {
-        console.log('Playback finished');
-      }
-    });
-  }
-  return player;
+```js
+module.exports = {
+  initialize: () => ({ public: { moves: [] }, private: {} }),
+  reduce(state, action, actor) {
+    if (action.name !== 'move') throw Object.assign(new Error('Bad move'), { code: 'BAD_REQUEST' })
+    state.public.moves.push({ by: actor.userId, ...action.data })
+    return state
+  },
+  project: (state, actor) => ({
+    publicState: state.public,
+    privateState: state.private[actor.userId] ?? null,
+  }),
 }
-
-client.on('interactionCreate', async (interaction) => {
-  if (!interaction.isCommand()) return;
-  
-  if (interaction.commandName === 'play') {
-    const query = interaction.options.getString('query', true);
-    const voiceChannel = interaction.member?.voice?.channelId;
-    
-    if (!voiceChannel) {
-      return interaction.reply('❌ Join a voice channel first!');
-    }
-    
-    await interaction.deferReply();
-    
-    try {
-      // probeAudioInfo accepts URLs or search queries
-      const info = await probeAudioInfo(query);
-      
-      let connection = getVoiceConnection(interaction.guildId);
-      if (!connection) {
-        connection = joinVoiceChannel({
-          channelId: voiceChannel,
-          guildId: interaction.guildId,
-          adapterCreator: client.voice.adapters.get(interaction.guildId)
-        });
-        
-        const player = getPlayer(interaction.guildId);
-        connection.subscribe(player);
-      }
-      
-      const player = getPlayer(interaction.guildId);
-      const resource = createAudioResourceFromUrl(info.url);
-      player.play(resource);
-      
-      const embed = new EmbedBuilder()
-        .setTitle('🎵 Now Playing')
-        .setDescription(`**${info.title}**`)
-        .setColor(Colors.Blue)
-        .addFields({ 
-          name: 'Duration', 
-          value: `${Math.floor(info.duration / 60)}:${(info.duration % 60).toString().padStart(2, '0')}`, 
-          inline: true 
-        })
-        .setTimestamp();
-      
-      if (info.thumbnail) {
-        embed.setThumbnail(info.thumbnail);
-      }
-      
-      await interaction.editReply({ embeds: [embed] });
-    } catch (error) {
-      await interaction.editReply(`❌ Error: ${error.message}`);
-    }
-  }
-});
-
-client.login(process.env.BOT_TOKEN);
 ```
 
-## 📖 API Reference
+Simple apps can skip the server and use the managed backend, which stores shared documents and room state for them. See the [apps-server README](./apps-server/README.md) for hosting, version pinning and connection limits.
 
-### Client Options
+A typical workflow with the CLI:
 
-```typescript
-const client = new Client({
-  intents: [...],           // Required: gateway intents
-  shards: [0, 1],           // Optional: [shard_id, total_shards]
-  gatewayUrl: 'wss://...',  // Optional: custom gateway URL
-  apiUrl: 'https://...'     // Optional: custom API URL
-});
+```bash
+jubbio-app init my-app
+jubbio-app build my-app
+jubbio-app dev my-app/dist GUILD_ID APP_CHANNEL_ID   # local runner on a real app channel
+jubbio-app publish APPLICATION_ID my-app/dist
 ```
 
-### Client Properties
+The CLI reads `JUBBIO_GATEWAY_URL` and `JUBBIO_ACCESS_TOKEN` from the environment. Never put tokens in arguments, source code or manifests.
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `user` | `User \| null` | The bot user (set after ready) |
-| `applicationId` | `string \| null` | Application ID |
-| `application` | `{ id, commands }` | Application with commands manager |
-| `guilds` | `Collection<string, Guild>` | Cached guilds |
-| `channels` | `Collection<string, BaseChannel>` | Cached channels |
-| `users` | `Collection<string, User>` | Cached users |
-| `rest` | `REST` | REST API client |
-| `voice` | `{ adapters: Map }` | Voice adapters for connections |
-| `ping` | `number` | WebSocket latency in ms |
+## Development
 
-### Gateway Intents
-
-```typescript
-GatewayIntentBits.Guilds                  // Guild events
-GatewayIntentBits.GuildMembers            // Member events (privileged)
-GatewayIntentBits.GuildModeration         // Ban/kick events
-GatewayIntentBits.GuildEmojisAndStickers  // Emoji events
-GatewayIntentBits.GuildIntegrations       // Integration events
-GatewayIntentBits.GuildWebhooks           // Webhook events
-GatewayIntentBits.GuildInvites            // Invite events
-GatewayIntentBits.GuildVoiceStates        // Voice state events
-GatewayIntentBits.GuildPresences          // Presence events (privileged)
-GatewayIntentBits.GuildMessages           // Message events
-GatewayIntentBits.GuildMessageReactions   // Reaction events
-GatewayIntentBits.GuildMessageTyping      // Typing events
-GatewayIntentBits.DirectMessages          // DM events
-GatewayIntentBits.DirectMessageReactions  // DM reaction events
-GatewayIntentBits.DirectMessageTyping     // DM typing events
-GatewayIntentBits.MessageContent          // Message content (privileged)
-GatewayIntentBits.GuildScheduledEvents    // Scheduled events
+```bash
+npm install
+npm run apps:build                          # build the app packages and examples
+npm test --workspace @jubbio/apps-server    # runtime tests
+npm test --workspace @jubbio/apps-cli       # CLI tests
 ```
 
-### Events
+Bot packages are built from their own folders (`core`, `voice`). Coding conventions for the core library are in [core/CONVENTIONS.md](./core/CONVENTIONS.md).
 
-| Event | Description |
-|-------|-------------|
-| `ready` | Bot is connected and ready |
-| `messageCreate` | New message received |
-| `messageUpdate` | Message was edited |
-| `messageDelete` | Message was deleted |
-| `messageDeleteBulk` | Multiple messages deleted |
-| `messageReactionAdd` | Reaction added to a message |
-| `messageReactionRemove` | Reaction removed from a message |
-| `interactionCreate` | Slash command or component interaction |
-| `guildCreate` | Bot joined a guild |
-| `guildUpdate` | Guild was updated |
-| `guildDelete` | Bot left a guild |
-| `guildMemberAdd` | Member joined a guild |
-| `guildMemberUpdate` | Member was updated |
-| `guildMemberRemove` | Member left a guild |
-| `guildBanAdd` | User was banned |
-| `guildBanRemove` | User was unbanned |
-| `channelCreate` | Channel was created |
-| `channelUpdate` | Channel was updated |
-| `channelDelete` | Channel was deleted |
-| `roleCreate` | Role was created |
-| `roleUpdate` | Role was updated |
-| `roleDelete` | Role was deleted |
-| `inviteCreate` | Invite was created |
-| `inviteDelete` | Invite was deleted |
-| `voiceStateUpdate` | Voice state changed |
-| `voiceServerUpdate` | Voice server info received |
-| `presenceUpdate` | Presence changed |
-| `typingStart` | User started typing |
-| `error` | Error occurred |
-| `warn` | Warning (e.g., missing intents) |
-| `debug` | Debug information |
-| `raw` | Raw gateway event (unhandled events) |
+## Documentation
 
-### Interaction Type Guards
+- [Bot API reference](./docs/API.md): client, events, structures, builders, REST and voice
+- [@jubbio/core](./core/README.md): interaction updates, select menus, DMs, REST diagnostics
+- [@jubbio/voice](./voice/README.md): players, resources and connection states
+- App packages: [apps](./apps/README.md), [apps-react](./apps-react/README.md), [apps-server](./apps-server/README.md), [apps-cli](./apps-cli/README.md), [apps-host](./apps-host/README.md), [examples](./apps-examples/README.md)
 
-```typescript
-interaction.isCommand()       // CommandInteraction
-interaction.isButton()        // ButtonInteraction
-interaction.isSelectMenu()    // SelectMenuInteraction
-interaction.isAutocomplete()  // AutocompleteInteraction
-interaction.isModalSubmit()   // ModalSubmitInteraction
-```
+## Requirements
 
-### Exported Classes and Types
+- Node.js 18 or later (22 or later for `apps-server` and `apps-cli`)
+- FFmpeg for voice; yt-dlp for YouTube playback
 
-#### Core
+## License
 
-| Export | Description |
-|--------|-------------|
-| `Client` | Main bot client |
-| `GatewayIntentBits` | Gateway intent flags |
-| `REST` | REST API client |
-| `RESTError` | Error thrown on API failures |
-| `RateLimitError` | Error thrown when rate limited |
-
-#### Structures
-
-| Export | Description |
-|--------|-------------|
-| `Collection` | Discord.js-compatible Map with utility methods |
-| `User` | User structure with DM support |
-| `Guild` | Guild structure with member/channel caching |
-| `GuildMember` | Guild member with permissions |
-| `Message` | Message with reply, edit, delete, react |
-| `MessageReaction` | Reaction with remove() |
-| `Embed` | Read-only embed with toBuilder() |
-| `BaseChannel`, `TextChannel`, `VoiceChannel`, `DMChannel` | Channel types |
-| `Interaction`, `CommandInteraction`, `ButtonInteraction`, `SelectMenuInteraction`, `AutocompleteInteraction`, `ModalSubmitInteraction` | Interaction types |
-
-#### Builders
-
-| Export | Description |
-|--------|-------------|
-| `EmbedBuilder` | Rich embed builder with validation |
-| `Colors` | Color constants (Red, Blue, Green, etc.) |
-| `ButtonBuilder` | Button component builder |
-| `ButtonStyle` | Button styles (Primary, Secondary, Success, Danger, Link) |
-| `StringSelectMenuBuilder` | String select menu builder |
-| `SelectMenuBuilder` | Alias for StringSelectMenuBuilder |
-| `StringSelectMenuOptionBuilder` | Select menu option builder |
-| `UserSelectMenuBuilder` | User select menu builder |
-| `RoleSelectMenuBuilder` | Role select menu builder |
-| `MentionableSelectMenuBuilder` | Mentionable select menu builder |
-| `ChannelSelectMenuBuilder` | Channel select menu builder |
-| `ActionRowBuilder` | Container for components |
-| `ModalBuilder` | Modal dialog builder |
-| `TextInputBuilder` | Text input component builder |
-| `TextInputStyle` | Text input styles (Short, Paragraph) |
-| `SlashCommandBuilder` | Slash command builder |
-| `SlashCommandStringOption`, `SlashCommandIntegerOption`, `SlashCommandNumberOption`, `SlashCommandBooleanOption`, `SlashCommandUserOption`, `SlashCommandChannelOption`, `SlashCommandRoleOption`, `SlashCommandMentionableOption`, `SlashCommandAttachmentOption` | Command option builders |
-| `SlashCommandSubcommandBuilder`, `SlashCommandSubcommandGroupBuilder` | Subcommand builders |
-
-#### Managers
-
-| Export | Description |
-|--------|-------------|
-| `ApplicationCommandManager` | Slash commands manager (set, create, fetch, delete, edit) |
-
-#### Collectors
-
-| Export | Description |
-|--------|-------------|
-| `Collector` | Abstract base collector class |
-| `MessageCollector` | Collect messages |
-| `InteractionCollector` | Collect interactions |
-| `ReactionCollector` | Collect reactions |
-| `awaitMessages` | Helper function |
-| `awaitReactions` | Helper function |
-
-#### Formatters
-
-| Export | Description |
-|--------|-------------|
-| `userMention`, `channelMention`, `roleMention` | Mention formatters |
-| `formatEmoji` | Custom emoji formatter |
-| `bold`, `italic`, `underline`, `strikethrough`, `spoiler` | Text formatters |
-| `inlineCode`, `codeBlock` | Code formatters |
-| `blockQuote`, `quote` | Quote formatters |
-| `hyperlink`, `hideLinkEmbed` | Link formatters |
-| `time`, `TimestampStyles` | Timestamp formatters |
-| `heading`, `unorderedList`, `orderedList` | List formatters |
-
-#### Utilities
-
-| Export | Description |
-|--------|-------------|
-| `BitField` | Generic bit field class |
-| `PermissionsBitField` | Permissions handling |
-| `Permissions` | Alias for PermissionsBitField |
-| `PermissionFlags` | Alias for PermissionFlagsBits |
-| `unicodeToShortcode`, `normalizeEmoji`, `isUnicodeEmoji`, `isShortcode`, `isCustomEmoji` | Emoji utilities |
-
-#### Sharding
-
-| Export | Description |
-|--------|-------------|
-| `ShardingManager` | Multi-process bot manager |
-| `Shard` | Individual shard instance |
-| `ShardClientUtil` | Client-side shard utilities |
-| `ShardStatus` | Shard status enum |
-
-### @jubbio/voice Exports
-
-| Export | Description |
-|--------|-------------|
-| `joinVoiceChannel` | Join a voice channel |
-| `getVoiceConnection` | Get existing connection by guild ID |
-| `createAudioPlayer` | Create an audio player |
-| `createAudioResource` | Create audio resource from URL/path |
-| `createAudioResourceFromUrl` | Create from YouTube/streaming URL |
-| `probeAudioInfo` | Get title, duration, thumbnail from URL/search |
-| `VoiceConnection` | Voice connection class |
-| `AudioPlayer` | Audio player class |
-| `AudioResource` | Audio resource class |
-| `VoiceConnectionStatus` | Connecting, Ready, Disconnected, Destroyed, Signalling |
-| `AudioPlayerStatus` | Idle, Buffering, Playing, Paused, AutoPaused |
-| `StreamType` | Arbitrary, Raw, Opus, OggOpus, WebmOpus |
-
-## 🛠️ Requirements
-
-- **Node.js** 18.0.0 or higher
-- **FFmpeg** (required for voice)
-- **yt-dlp** (required for YouTube playback)
-
-## 📄 License
-
-MIT © [Jubbio Team](https://jubbio.com)
-
----
-
-<p align="center">
-  Made with ❤️ for the Jubbio community
-</p>
+MIT © [Jubbio](https://jubbio.com)

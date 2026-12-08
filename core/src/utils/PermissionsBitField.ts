@@ -17,7 +17,6 @@ export type PermissionResolvable =
 
 /**
  * Bit field for permissions
- * API compatible with Discord.js PermissionsBitField
  */
 export class PermissionsBitField {
   /** The raw bits */

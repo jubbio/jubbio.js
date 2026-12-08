@@ -36,7 +36,7 @@ export declare class Interaction {
     constructor(client: Client, data: APIInteraction);
     /**
      * The guild this interaction was sent in (if in a guild)
-     * Discord.js compatible: interaction.guild
+     * Usage: interaction.guild
      */
     get guild(): import("./Guild").Guild | null;
     /**

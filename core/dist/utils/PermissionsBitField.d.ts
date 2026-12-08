@@ -9,7 +9,6 @@ export type PermissionString = keyof typeof PermissionFlagsBits;
 export type PermissionResolvable = bigint | bigint[] | PermissionString | PermissionString[] | PermissionsBitField;
 /**
  * Bit field for permissions
- * API compatible with Discord.js PermissionsBitField
  */
 export declare class PermissionsBitField {
     /** The raw bits */

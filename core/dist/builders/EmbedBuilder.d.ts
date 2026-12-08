@@ -82,7 +82,7 @@ export declare class EmbedBuilder {
      */
     getValidationErrors(): string[];
     /**
-     * Validate this embed against Discord/Jubbio limits
+     * Validate this embed against Jubbio limits
      * @throws {RangeError} if any limit is exceeded
      * @returns this (for chaining)
      */

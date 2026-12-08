@@ -1,7 +1,6 @@
 "use strict";
 /**
  * Collectors for awaiting messages, reactions, and interactions
- * API compatible with Discord.js Collectors
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ReactionCollector = exports.InteractionCollector = exports.MessageCollector = exports.Collector = void 0;

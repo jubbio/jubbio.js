@@ -1,7 +1,6 @@
 "use strict";
 /**
  * Generic BitField class
- * API compatible with Discord.js BitField
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BitField = void 0;
