@@ -1,4 +1,4 @@
-# @jubbio/apps-server
+# @jubbio/gui/server
 
 Authoritative game/application rooms. The backend key belongs only on your server.
 
@@ -14,7 +14,7 @@ new game bundles together to enable the warnings and the new game definitions.
 
 ```js
 const http = require('node:http')
-const { PlatformClient, createAppServer } = require('@jubbio/apps-server')
+const { PlatformClient, createAppServer } = require('@jubbio/gui/server')
 const platform = new PlatformClient({
   url: process.env.JUBBIO_PLATFORM_URL,
   key: process.env.JUBBIO_BACKEND_KEY,

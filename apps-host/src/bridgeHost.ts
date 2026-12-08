@@ -3,7 +3,7 @@ import {
   type AppContext,
   type AppMethod,
   type BridgeMessage,
-} from '@jubbio/apps/protocol'
+} from '@jubbio/gui/protocol'
 
 export type AppRPC = (
   method: AppMethod,

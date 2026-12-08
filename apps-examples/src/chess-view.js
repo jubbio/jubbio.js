@@ -1,5 +1,5 @@
 import { Chess } from 'chess.js'
-import { participantDisplayName } from '@jubbio/apps'
+import { participantDisplayName } from '@jubbio/gui'
 import { playOutcome, playPlace } from './chess-sound.js'
 import { predictChessMove } from './chess-optimistic.js'
 

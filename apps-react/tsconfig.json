@@ -1,1 +1,28 @@
-{"compilerOptions":{"target":"ES2022","module":"ESNext","moduleResolution":"Bundler","jsx":"react-jsx","lib":["ES2022","DOM"],"strict":true,"declaration":true,"outDir":"dist","rootDir":"src","skipLibCheck":true},"include":["src"]}
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "strict": true,
+    "declaration": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "paths": {
+      "@jubbio/gui": [
+        "../gui/dist/apps/index.d.ts"
+      ],
+      "@jubbio/gui/*": [
+        "../gui/dist/apps/*.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

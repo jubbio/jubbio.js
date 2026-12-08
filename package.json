@@ -5,12 +5,13 @@
   "private": true,
   "scripts": {
     "apps:bootstrap-defaults": "node apps-examples/bootstrap-defaults.mjs",
-    "apps:build": "npm run build --workspace @jubbio/apps && npm run build --workspace @jubbio/apps-host && npm run build --workspace @jubbio/apps-react && npm run build --workspace jubbio-app-examples"
+    "apps:build": "npm run build --workspace @jubbio/gui && npm run build --workspace jubbio-app-examples"
   },
   "engines": {
     "node": ">=18.0.0"
   },
   "workspaces": [
+    "gui",
     "apps",
     "apps-host",
     "apps-react",

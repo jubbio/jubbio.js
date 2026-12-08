@@ -5,7 +5,7 @@
 <h1 align="center">jubbio.js</h1>
 
 <p align="center">
-  Official JavaScript and TypeScript SDKs for Jubbio bots and interactive apps
+  Official JavaScript and TypeScript SDKs for Jubbio bots, voice, and GUI applications
 </p>
 
 <p align="center">
@@ -27,25 +27,29 @@
 
 ## Packages
 
-**Bots** run on your own server and talk to Jubbio over the gateway and REST API.
+Build bots, add voice playback, or create GUI applications that run inside Jubbio.
 
 | Package | Description |
 |---------|-------------|
 | [@jubbio/core](./core) | Gateway client, REST API, structures, builders, collectors and sharding |
 | [@jubbio/voice](./voice) | Audio playback in voice channels, backed by LiveKit |
+| [@jubbio/gui](./gui) | GUI SDK with React bindings, a host bridge, a room server and CLI tools |
 
-**Apps** are GUI applications (games, tools, shared boards) that run inside app channels in a sandboxed iframe.
+Each package can be installed independently. All GUI tools ship together in **one npm package**, `@jubbio/gui`; its subpath exports do not require separate installations.
 
-| Package | Description |
+### GUI entry points
+
+| Entry point | Description |
 |---------|-------------|
-| [@jubbio/apps](./apps) | Browser SDK: rooms, shared documents, scheduled jobs, notifications, voice |
-| [@jubbio/apps-react](./apps-react) | React hooks such as `useAppRoom` and `useAppDocument` |
-| [@jubbio/apps-server](./apps-server) | Authoritative room runtime for game and app rules |
-| [@jubbio/apps-cli](./apps-cli) | `jubbio-app` command: init, build, validate, publish, install, dev |
-| [@jubbio/apps-host](./apps-host) | Host bridge that embeds an app; used by Jubbio clients and the dev runner |
-| [apps-examples](./apps-examples) | Reference apps: todo, alarm, chess, okey/101, cooperative game |
+| [@jubbio/gui](./gui) | Browser SDK: rooms, shared documents, scheduled jobs, notifications, voice |
+| [@jubbio/gui/react](./apps-react) | React hooks such as `useAppRoom` and `useAppDocument` |
+| [@jubbio/gui/server](./apps-server) | Authoritative room runtime for game and app rules |
+| [`jubbio-app` CLI](./apps-cli) | init, build, validate, publish, install, dev |
+| [@jubbio/gui/host](./apps-host) | Host bridge that embeds an app; used by Jubbio clients and the dev runner |
+| [@jubbio/gui/protocol](./apps) | Manifest validation and shared protocol types |
+| [@jubbio/gui/transport](./apps) | Room WebSocket transport |
 
-The bot packages are published on npm. The app packages are not published yet; use them from this workspace (see [Development](#development)).
+The source workspaces and [GUI examples](./apps-examples) are private and are not published individually. See [GUI packaging and publishing](./gui/README.md). Registry installation commands below apply once `@jubbio/gui` has been published; until then, build from source as described under [Development](#development).
 
 ## Bots
 
@@ -93,8 +97,14 @@ Ready-to-run bots live in [examples](./examples): a music bot and a permission b
 
 An app is a static web bundle (DOM, React, Canvas or WebGL) plus an `app.manifest.json`. Jubbio loads it in an isolated iframe and passes it a short-lived grant; your code never sees the user's session.
 
+```bash
+npm install @jubbio/gui
+```
+
+Use the browser entry in your app. This example assumes your UI supplies `renderLobby`, `render` and a room ID:
+
 ```js
-import { createJubbioApp } from '@jubbio/apps'
+import { createJubbioApp } from '@jubbio/gui'
 
 const app = createJubbioApp()
 await app.connect()
@@ -105,7 +115,11 @@ app.on('room.snapshot', render)                     // later updates
 await app.rooms.command(room.roomId, 'move', { from: 'e2', to: 'e4' })
 ```
 
-Rules run on the server. A room definition takes the current state and an action and returns the new state:
+React applications use the same installation, with bindings imported from `@jubbio/gui/react`. React >=18 is required only for that entry. Platform clients use `@jubbio/gui/host` to embed applications; app authors normally do not need it.
+
+For an external backend, import `PlatformClient` and `createAppServer` from `@jubbio/gui/server` on your Node.js server. Browser entries do not import the server or CLI code.
+
+A server room definition takes the current state and an action and returns the new state:
 
 ```js
 module.exports = {
@@ -127,10 +141,10 @@ Simple apps can skip the server and use the managed backend, which stores shared
 A typical workflow with the CLI:
 
 ```bash
-jubbio-app init my-app
-jubbio-app build my-app
-jubbio-app dev my-app/dist GUILD_ID APP_CHANNEL_ID   # local runner on a real app channel
-jubbio-app publish APPLICATION_ID my-app/dist
+npx jubbio-app init my-app
+npx jubbio-app build my-app
+npx jubbio-app dev my-app/dist GUILD_ID APP_CHANNEL_ID   # local runner on a real app channel
+npx jubbio-app publish APPLICATION_ID my-app/dist
 ```
 
 The CLI reads `JUBBIO_GATEWAY_URL` and `JUBBIO_ACCESS_TOKEN` from the environment. Never put tokens in arguments, source code or manifests.
@@ -139,10 +153,25 @@ The CLI reads `JUBBIO_GATEWAY_URL` and `JUBBIO_ACCESS_TOKEN` from the environmen
 
 ```bash
 npm install
-npm run apps:build                          # build the app packages and examples
-npm test --workspace @jubbio/apps-server    # runtime tests
-npm test --workspace @jubbio/apps-cli       # CLI tests
+npm run apps:build                         # build @jubbio/gui and the examples
+npm test --workspace @jubbio/gui            # packed package, imports, types and CLI
+npm test --workspace @jubbio/apps-server    # internal runtime tests
+npm test --workspace @jubbio/apps-cli       # internal CLI tests
 ```
+
+Run these commands from the `jubbio.js` directory. GUI source remains organized in `apps`, `apps-react`, `apps-host`, `apps-server` and `apps-cli`. These private workspaces feed the distribution in `gui/dist`; their names are internal development identifiers.
+
+### Publish the GUI package
+
+From the `jubbio.js` directory, with an npm account authorized to publish under `@jubbio`:
+
+```bash
+npm login
+npm pack --workspace @jubbio/gui --dry-run
+npm publish --workspace @jubbio/gui --access public
+```
+
+Packing and publishing automatically build the GUI distribution. Only `@jubbio/gui` is published by this command; examples and private source workspaces remain local. Increase its version before publishing a new release.
 
 Bot packages are built from their own folders (`core`, `voice`). Coding conventions for the core library are in [core/CONVENTIONS.md](./core/CONVENTIONS.md).
 
@@ -151,11 +180,14 @@ Bot packages are built from their own folders (`core`, `voice`). Coding conventi
 - [Bot API reference](./docs/API.md): client, events, structures, builders, REST and voice
 - [@jubbio/core](./core/README.md): interaction updates, select menus, DMs, REST diagnostics
 - [@jubbio/voice](./voice/README.md): players, resources and connection states
-- App packages: [apps](./apps/README.md), [apps-react](./apps-react/README.md), [apps-server](./apps-server/README.md), [apps-cli](./apps-cli/README.md), [apps-host](./apps-host/README.md), [examples](./apps-examples/README.md)
+- [GUI package](./gui/README.md): installation, entry points and publishing
+- GUI APIs: [browser](./apps/README.md), [React](./apps-react/README.md), [server](./apps-server/README.md), [CLI](./apps-cli/README.md), [host](./apps-host/README.md)
+- [GUI examples](./apps-examples/README.md): todo, alarm, chess, okey/101 and a cooperative game
 
 ## Requirements
 
-- Node.js 18 or later (22 or later for `apps-server` and `apps-cli`)
+- Node.js 22 or later for `@jubbio/gui` and GUI workspace development
+- For bot-only projects, see the requirements in the core and voice package READMEs
 - FFmpeg for voice; yt-dlp for YouTube playback
 
 ## License

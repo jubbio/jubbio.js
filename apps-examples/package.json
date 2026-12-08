@@ -6,8 +6,8 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@jubbio/apps": "^0.1.0",
     "chess.js": "^1.4.0",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "@jubbio/gui": "^0.1.0"
   }
 }

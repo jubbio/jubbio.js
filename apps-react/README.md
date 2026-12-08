@@ -1,9 +1,9 @@
-# @jubbio/apps-react
+# @jubbio/gui/react
 
 React 18+ adapter for Jubbio GUI applications. Build the SDK workspace before using local packages; public npm publication has not been performed.
 
 ```tsx
-import { JubbioAppProvider, useAppDocument, useAppRoom } from '@jubbio/apps-react'
+import { JubbioAppProvider, useAppDocument, useAppRoom } from '@jubbio/gui/react'
 
 function SharedTitle() {
   const doc = useAppDocument<string>('title')

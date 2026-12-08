@@ -1,0 +1,79 @@
+{
+  "name": "@jubbio/gui",
+  "version": "0.1.0",
+  "description": "Jubbio GUI SDK: browser client, React bindings, host bridge, server runtime and CLI",
+  "type": "module",
+  "main": "./dist/apps/index.js",
+  "types": "./dist/apps/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/apps/index.d.ts",
+      "import": "./dist/apps/index.js",
+      "default": "./dist/apps/index.js"
+    },
+    "./protocol": {
+      "types": "./dist/apps/protocol.d.ts",
+      "import": "./dist/apps/protocol.js",
+      "default": "./dist/apps/protocol.js"
+    },
+    "./transport": {
+      "types": "./dist/apps/transport.d.ts",
+      "import": "./dist/apps/transport.js",
+      "default": "./dist/apps/transport.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
+    },
+    "./host": {
+      "types": "./dist/host/index.d.ts",
+      "import": "./dist/host/index.js",
+      "default": "./dist/host/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/src/index.d.cts",
+      "require": "./dist/server/src/index.cjs",
+      "import": "./dist/server/src/index.cjs",
+      "default": "./dist/server/src/index.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "jubbio-app": "cli.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "cli.mjs"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test package.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "^3.1.3",
+    "chess.js": "^1.4.0",
+    "esbuild": "^0.25.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@types/react": "^19.0.0"
+  }
+}

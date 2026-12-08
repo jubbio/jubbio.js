@@ -1,9 +1,9 @@
-# @jubbio/apps
+# @jubbio/gui
 
 Browser GUI SDK for Jubbio application channels. Use DOM, React, Canvas or WebGL; room rules run on an authoritative backend.
 
 ```js
-import { createJubbioApp } from '@jubbio/apps'
+import { createJubbioApp } from '@jubbio/gui'
 const app = createJubbioApp()
 await app.connect()
 console.log(app.context.user.displayName, app.context.permissions.canUse)

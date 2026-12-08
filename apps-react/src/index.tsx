@@ -7,7 +7,7 @@ import {
   useRef,
   type ReactNode,
 } from 'react'
-import { createJubbioApp, type JubbioApp, type RoomSnapshot, type RoomSummary } from '@jubbio/apps'
+import { createJubbioApp, type JubbioApp, type RoomSnapshot, type RoomSummary } from '@jubbio/gui'
 const AppClientContext = createContext<JubbioApp | null>(null)
 export function JubbioAppProvider({
   children,

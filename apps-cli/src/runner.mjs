@@ -4,7 +4,7 @@ import http from 'node:http'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
-import { isBridgeRequest } from '@jubbio/apps/protocol'
+import { isBridgeRequest } from '@jubbio/gui/protocol'
 import { inspectBundle } from './bundle.mjs'
 export async function createLocalRunner({
   directory,

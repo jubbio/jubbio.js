@@ -1,4 +1,4 @@
-import { AppBridgeHost, AppTransport, validAppHello } from '@jubbio/apps-host'
+import { AppBridgeHost, AppTransport, validAppHello } from '@jubbio/gui/host'
 const config = JSON.parse(document.querySelector('#runner-config').textContent)
 const call = async (path, input) => {
   const response = await fetch(path, {

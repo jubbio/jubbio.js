@@ -14,10 +14,11 @@
     "react": ">=18"
   },
   "dependencies": {
-    "@jubbio/apps": "^0.1.0"
+    "@jubbio/gui": "^0.1.0"
   },
   "devDependencies": {
     "typescript": "^5.9.2",
     "@types/react": "^19.0.0"
-  }
+  },
+  "private": true
 }

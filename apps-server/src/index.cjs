@@ -715,7 +715,7 @@ function createAppServer({
         const ip = clientIp(request, isTrusted)
         if (ip === null && !warnedNoForwarded) {
           warnedNoForwarded = true
-          console.warn('@jubbio/apps-server: trusted proxy sent no usable X-Forwarded-For; per-IP connection limits are disabled for such requests')
+          console.warn('@jubbio/gui/server: trusted proxy sent no usable X-Forwarded-For; per-IP connection limits are disabled for such requests')
         }
         if (
           ip !== null &&

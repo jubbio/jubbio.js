@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { build } from 'esbuild'
-import { validateManifest } from '@jubbio/apps/protocol'
+import { validateManifest } from '@jubbio/gui/protocol'
 import { inspectBundle } from './bundle.mjs'
 import { createLocalRunner } from './runner.mjs'
 const [command, ...args] = process.argv.slice(2)
@@ -59,8 +59,7 @@ async function main() {
           private: true,
           type: 'module',
           scripts: { build: 'jubbio-app build' },
-          dependencies: { '@jubbio/apps': '^0.1.0' },
-          devDependencies: { '@jubbio/apps-cli': '^0.1.0' },
+          dependencies: { '@jubbio/gui': '^0.1.0' },
         },
         null,
         2
@@ -82,7 +81,7 @@ async function main() {
       'index.html':
         '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><p id="status">Connecting…</p><script type="module" src="./main.js"></script></body></html>',
       'src/main.js':
-        "import {createJubbioApp} from '@jubbio/apps';\nconst app=createJubbioApp();\nawait app.connect();\ndocument.querySelector('#status').textContent=`Hello ${app.context.user.displayName}`;\nwindow.addEventListener('pagehide',()=>app.dispose(),{once:true});\n",
+        "import {createJubbioApp} from '@jubbio/gui';\nconst app=createJubbioApp();\nawait app.connect();\ndocument.querySelector('#status').textContent=`Hello ${app.context.user.displayName}`;\nwindow.addEventListener('pagehide',()=>app.dispose(),{once:true});\n",
     }
     for (const [file, text] of Object.entries(files)) {
       const filename = path.join(directory, file)

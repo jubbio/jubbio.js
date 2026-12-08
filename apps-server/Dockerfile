@@ -1,6 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY gui/package.json gui/package.json
 COPY apps/package.json apps/package.json
 COPY apps-host/package.json apps-host/package.json
 COPY apps-react/package.json apps-react/package.json

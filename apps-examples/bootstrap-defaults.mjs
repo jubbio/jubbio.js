@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
-import { validateManifest } from '@jubbio/apps/protocol'
+import { validateManifest } from '@jubbio/gui/protocol'
 import { inspectBundle } from '../apps-cli/src/bundle.mjs'
 import { readAPIResponse } from './api-response.mjs'
 

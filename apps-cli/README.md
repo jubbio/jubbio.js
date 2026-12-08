@@ -1,4 +1,4 @@
-# @jubbio/apps-cli
+# @jubbio/gui
 
 `jubbio-app init`, `build`, `validate`, `publish`, `install`, `bind`, `backend-key`, `dev`.
 

@@ -1,4 +1,4 @@
-import { createJubbioApp, participantDisplayName } from '@jubbio/apps'
+import { createJubbioApp, participantDisplayName } from '@jubbio/gui'
 import { mountLobby } from './lobby-view.js'
 import { applyAppTheme } from './theme.js'
 const kind = document.querySelector('meta[name="app-kind"]').content

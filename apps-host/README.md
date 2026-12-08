@@ -1,6 +1,6 @@
-# @jubbio/apps-host
+# @jubbio/gui/host
 
-Host bridge for Jubbio GUI iframes and the local developer runner. This package is for platform hosts; GUI developers normally use `@jubbio/apps` or `@jubbio/apps-react`.
+Host bridge for Jubbio GUI iframes and the local developer runner. This package is for platform hosts; GUI developers normally use `@jubbio/gui` or `@jubbio/gui/react`.
 
 `AppBridgeHost` validates the iframe source, expected origin and handshake nonce, enforces approved RPC capabilities and bounded requests, and discards replies from replaced sessions. Dispose it when the frame is replaced or its channel is left. The parent retains first-party session credentials and channel grants; only a short-lived room grant is passed into the iframe for its direct room WebSocket.
 
