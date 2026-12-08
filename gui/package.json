@@ -1,6 +1,6 @@
 {
   "name": "@jubbio/gui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Jubbio GUI SDK: browser client, React bindings, host bridge, server runtime and CLI",
   "type": "module",
   "main": "./dist/apps/index.js",
@@ -75,5 +75,14 @@
   "devDependencies": {
     "typescript": "^5.9.2",
     "@types/react": "^19.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jubbio/jubbio.js.git",
+    "directory": "gui"
+  },
+  "homepage": "https://github.com/jubbio/jubbio.js/tree/main/gui#readme",
+  "bugs": {
+    "url": "https://github.com/jubbio/jubbio.js/issues"
   }
 }
