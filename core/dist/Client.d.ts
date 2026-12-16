@@ -71,6 +71,9 @@ export declare class Client extends EventEmitter {
     private _reconnectAttempts;
     /** Maximum reconnect attempts before giving up */
     private readonly _maxReconnectAttempts;
+    /** Whether the current socket received OP 7 before closing */
+    private reconnectRequested;
+    private reconnectTimer;
     /** Cached intents value */
     private _intentsValue?;
     constructor(options: ClientOptions);

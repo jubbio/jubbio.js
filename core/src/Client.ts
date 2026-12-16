@@ -107,6 +107,10 @@ export class Client extends EventEmitter {
   /** Maximum reconnect attempts before giving up */
   private readonly _maxReconnectAttempts: number = 5;
 
+  /** Whether the current socket received OP 7 before closing */
+  private reconnectRequested = false;
+  private reconnectTimer: NodeJS.Timeout | null = null;
+
   /** Cached intents value */
   private _intentsValue?: number;
 
@@ -240,18 +244,23 @@ export class Client extends EventEmitter {
    * Connect to the gateway
    */
   private connect(): void {
-    this.ws = new WebSocket(this.gatewayUrl);
+    this.cleanup();
+    const ws = new WebSocket(this.gatewayUrl);
+    this.ws = ws;
     
-    this.ws.on('open', () => {
+    ws.on('open', () => {
+      if (this.ws !== ws) return;
       this.emit('debug', 'WebSocket bağlantısı açıldı');
       this._reconnectAttempts = 0;
     });
     
-    this.ws.on('message', (data) => {
+    ws.on('message', (data) => {
+      if (this.ws !== ws) return;
       this.handleMessage(data.toString());
     });
     
-    this.ws.on('close', (code, reason) => {
+    ws.on('close', (code, reason) => {
+      if (this.ws !== ws) return;
       const reasonStr = reason?.toString() || '';
       const info = Client.CLOSE_CODES[code];
       
@@ -261,10 +270,13 @@ export class Client extends EventEmitter {
         this.emit('debug', `WebSocket kapandı: ${code} - ${reasonStr}`);
       }
       
-      this.cleanup();
-
       // Emit gatewayClose so login() can handle non-reconnectable codes
       this.emit('gatewayClose', code, reasonStr);
+
+      // A listener may have destroyed the client or started a new login.
+      if (this.ws !== ws) return;
+      const reconnectRequested = this.reconnectRequested;
+      this.cleanup();
 
       // Non-reconnectable codes: don't retry
       if (info && !info.reconnectable) {
@@ -272,8 +284,8 @@ export class Client extends EventEmitter {
         return;
       }
 
-      // Normal close: don't retry
-      if (code === 1000) {
+      // OP 7 can also end with a normal close handshake.
+      if (code === 1000 && !reconnectRequested) {
         return;
       }
 
@@ -288,11 +300,12 @@ export class Client extends EventEmitter {
       }
 
       const delay = Math.min(1000 * Math.pow(2, this._reconnectAttempts - 1), 30000);
+      this.reconnectTimer = setTimeout(() => this.connect(), delay);
       this.emit('debug', `Yeniden bağlanılıyor (deneme ${this._reconnectAttempts}/${this._maxReconnectAttempts}), ${delay}ms sonra...`);
-      setTimeout(() => this.connect(), delay);
     });
     
-    this.ws.on('error', (error) => {
+    ws.on('error', (error) => {
+      if (this.ws !== ws) return;
       this.emit('debug', `WebSocket hatası: ${error.message}`);
       this.emit('error', error);
     });
@@ -354,9 +367,11 @@ export class Client extends EventEmitter {
         break;
         
       case GatewayOpcodes.Reconnect:
-        this.emit('debug', 'Reconnect requested');
+        if (this.reconnectRequested) break;
+        this.reconnectRequested = true;
+        // Only the close handler schedules the next connection.
         this.ws?.close();
-        setTimeout(() => this.connect(), 1000);
+        this.emit('debug', 'Reconnect requested');
         break;
     }
   }
@@ -872,10 +887,18 @@ export class Client extends EventEmitter {
    * Cleanup on disconnect
    */
   private cleanup(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
     if (this.heartbeatInterval) {
       clearInterval(this.heartbeatInterval);
       this.heartbeatInterval = null;
     }
+    this.reconnectRequested = false;
+    const ws = this.ws;
+    this.ws = null;
+    if (ws && ws.readyState !== WebSocket.CLOSED) ws.close(1000);
   }
 
   /**
@@ -888,10 +911,7 @@ export class Client extends EventEmitter {
     this.voiceServerHandlers.clear();
     this.voice.adapters.clear();
     this._loginState = 'idle';
-    this._reconnectAttempts = this._maxReconnectAttempts + 1; // Prevent reconnect
     this.cleanup();
-    this.ws?.close(1000);
-    this.ws = null;
     this.removeAllListeners();
   }
 }
