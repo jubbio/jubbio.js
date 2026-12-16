@@ -13,11 +13,11 @@ export * from './protocol.js'
 import { AppTransport, type AppTransportCredentials } from './transport.js'
 
 export class JubbioAppError extends Error {
-  constructor(
-    public readonly code: AppErrorCode,
-    message: string
-  ) {
+  readonly code: AppErrorCode
+
+  constructor(code: AppErrorCode, message: string) {
     super(message)
+    this.code = code
     this.name = 'JubbioAppError'
   }
 }
@@ -29,6 +29,7 @@ type PendingRequest = {
 type EventName = Extract<BridgeMessage, { type: 'event' }>['name']
 
 export class JubbioApp {
+  private readonly timeoutMs: number
   private port: MessagePort | null = null
   private disposed = false
   private pending = new Map<string, PendingRequest>()
@@ -49,7 +50,9 @@ export class JubbioApp {
     if (typeof document === 'undefined' || document.visibilityState === 'visible')
       this.roomTransports.forEach((transport) => transport.resume())
   }
-  constructor(private readonly timeoutMs = 10_000) {}
+  constructor(timeoutMs = 10_000) {
+    this.timeoutMs = timeoutMs
+  }
 
   get context(): AppContext {
     if (!this.contextValue) throw new JubbioAppError('UNAUTHENTICATED', 'App is not connected')
